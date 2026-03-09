@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cams Budget Tracker</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: #e0d7f5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header {
+  background: linear-gradient(135deg, #8e44ad, #9b59b6);
+  width: 100%;
+  padding: 20px;
+  text-align: center;
+  color: #fff;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.container {
+  max-width: 600px;
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+input[type="text"] {
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+.input-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.input-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 45%;
+  min-width: 140px;
+}
+input[type="number"],
+input[type="date"],
+select {
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+.buttons-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+#addBtn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  background-color: #6a1b9a;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+#addBtn:hover {
+  background-color: #4a148c;
+}
+#cancelBtn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  background-color: #c62828;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+#cancelBtn:hover {
+  background-color: #b71c1c;
+}
+
+#stats {
+  width: 70%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 20px;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  background-color: #f3e5f5;
+}
+#stats th, #stats td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #d1c4e9;
+  text-align: left;
+}
+#stats th {
+  background-color: #ce93d8;
+  font-weight: 600;
+}
+#stats td {
+  background-color: #f3e5f5;
+  text-align: right;
+}
+#stats span {
+  font-weight: 600;
+}
+#transactions {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.3s;
+  border-left: 6px solid #8e44ad; /* purple accent */
+}
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.amount {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4a148c;
+}
+.actions button {
+  margin-left: 8px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+.edit-btn {
+  background-color: #42a5f5;
+  color: #fff;
+}
+.edit-btn:hover {
+  background-color: #2196f3;
+}
+.delete-btn {
+  background-color: #ef5350;
+  color: #fff;
+}
+.delete-btn:hover {
+  background-color: #e53935;
+}
+@media(max-width: 500px) {
+  body { font-size: 14px; }
+  h1 { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My Budget Tracker</h1>
+</header>
+
+<div class="container">
+  <h2 style="text-align:center;">Expenses & Income</h2>
+  <div class="input-section">
+    <div class="input-group">
+      <label>Amount</label>
+      <input type="number" id="amount" placeholder="Amount" />
+    </div>
+    <div class="input-group">
+      <label>Date</label>
+      <input type="date" id="date" />
+    </div>
+    <div class="input-group">
+      <label>Type</label>
+      <select id="type">
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+    </div>
+    <div class="input-group" id="category-group">
+      <label>Category/Description</label>
+      <input type="text" id="category" placeholder="Enter description" />
+    </div>
+  </div>
+  <div class="buttons-container">
+    <button id="addBtn" onclick="addTransaction()">Add</button>
+    <button id="cancelBtn" onclick="resetForm()">Cancel</button>
+  </div>
+
+  <div id="stats">
+    <table>
+      <tr>
+        <th>Balance</th>
+        <td>₱<span id="balance">0.00</span></td>
+      </tr>
+      <tr>
+        <th>Total Expenses</th>
+        <td>₱<span id="totalExpenses">0.00</span></td>
+      </tr>
+      <tr>
+        <th>Total Income</th>
+        <td>₱<span id="totalIncome">0.00</span></td>
+      </tr>
+      <tr>
+        <th>Daily Expenses Total</th>
+        <td>₱<span id="dailyExpensesTotal">0.00</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <h2 style="text-align:center;">Transactions</h2>
+  <div id="transactions"></div>
+</div>
+
+<script>
+let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+let editIndex = null;
+
+// Save data
+function saveData() {
+  localStorage.setItem('transactions', JSON.stringify(transactions));
+}
+
+// Render
+function render() {
+  let balance = 0, totalExpenses = 0, totalIncome = 0;
+  const container = document.getElementById('transactions');
+  container.innerHTML = '';
+
+  transactions.forEach((t, index) => {
+    if (t.type === 'income') {
+      balance += t.amount;
+      totalIncome += t.amount;
+    } else {
+      balance -= t.amount;
+      totalExpenses += t.amount;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="amount">${t.type === 'income' ? '+' : '-'} ₱${t.amount.toFixed(2)}</div>
+        <div class="actions">
+          <button class="edit-btn" onclick="editTransaction(${index})">Edit</button>
+          <button class="delete-btn" onclick="deleteTransaction(${index})">Delete</button>
+        </div>
+      </div>
+      <div>
+        <div>Category: ${t.category ? t.category : 'N/A'}</div>
+        <div>Date: ${t.date}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.getElementById('balance').innerText = balance.toFixed(2);
+  document.getElementById('totalExpenses').innerText = totalExpenses.toFixed(2);
+  document.getElementById('totalIncome').innerText = totalIncome.toFixed(2);
+  updateDailyExpenses();
+}
+
+// Add Transaction
+function addTransaction() {
+  const amount = parseFloat(document.getElementById('amount').value);
+  const date = document.getElementById('date').value;
+  const type = document.getElementById('type').value;
+  const category = document.getElementById('category').value;
+
+  if (isNaN(amount) || amount <= 0) { alert('Enter a valid amount'); return; }
+  if (!date) { alert('Select a date'); return; }
+
+  if (type === 'expense') {
+    if (amount > 200) {
+      window.alert("gasto naman, cams? abi pagtipid man bi");
+    } else {
+      window.alert("nice, tipid si idol");
+    }
+  } else if (type === 'income') {
+    window.alert("arayyy mo, paldo naman");
+  }
+
+  if (editIndex !== null) {
+    transactions[editIndex] = { ...transactions[editIndex], amount, date, type, category };
+    editIndex = null;
+    document.getElementById('addBtn').innerText = 'Add';
+  } else {
+    transactions.unshift({ amount, date, type, category });
+  }
+
+  saveData();
+  render();
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('amount').value = '';
+  document.getElementById('date').value = '';
+  document.getElementById('type').value = 'expense';
+  document.getElementById('category').value = '';
+  document.getElementById('category-group').style.display = 'block'; 
+  document.getElementById('addBtn').innerText = 'Add';
+  editIndex = null;
+}
+
+function editTransaction(index) {
+  const t = transactions[index];
+  document.getElementById('amount').value = t.amount;
+  document.getElementById('date').value = t.date;
+  document.getElementById('type').value = t.type;
+  document.getElementById('category').value = t.category;
+  editIndex = index;
+  document.getElementById('addBtn').innerText = 'Update';
+}
+
+function deleteTransaction(index) {
+  if (confirm("idelete mo gd? di na ni ma recover ha")) {
+    transactions.splice(index,1);
+    saveData();
+    render();
+  }
+}
+function updateDailyExpenses() {
+  const today = new Date().toISOString().split('T')[0];
+  let dailyTotal = 0;
+  transactions.forEach(t => {
+    if (t.type === 'expense' && t.date === today) {
+      dailyTotal += t.amount;
+    }
+  });
+  document.getElementById('dailyExpensesTotal').innerText = dailyTotal.toFixed(2);
+}
+window.onload = () => {
+  render();
+};
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/serviceworker.js')
+        .then(reg => console.log('Service Worker registered', reg))
+        .catch(err => console.log('Service Worker registration failed', err));
+    });
+  }
+</script>
+</body>
+</html>
